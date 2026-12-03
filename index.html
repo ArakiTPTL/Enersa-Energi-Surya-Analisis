@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ENERSA — Perhitungan & Analisis Efisiensi Panel Surya</title>
+<meta name="description" content="ENERSA (Energi Surya Analisis): hitung efisiensi panel surya, koreksi suhu STC 25°C, Performance Ratio, dan analisis terma-elektrik.">
+<style>
+:root{--bg:#eef5e8;--card:#fff;--fg:#14281d;--mut:#5c6f63;--bd:#d3e0cc;--pri:#2f8f4e;--pri-fg:#fff;--acc:#c98a0b;--dang:#c0392b;--deep:#0f3d27;--deep-fg:#eaf6ee;--glow:#7fe08f;--sec:#e6efe0;--c1:#2f8f4e;--c2:#e0a526;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a13;--card:#14251b;--fg:#e8f3ec;--mut:#92a89a;--bd:#25402f;--pri:#4fc274;--pri-fg:#06210f;--acc:#f0b73a;--dang:#ff7a66;--deep:#08261a;--sec:#1b3226;--c1:#4fc274;--c2:#f0b73a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a13;--card:#14251b;--fg:#e8f3ec;--mut:#92a89a;--bd:#25402f;--pri:#4fc274;--pri-fg:#06210f;--acc:#f0b73a;--dang:#ff7a66;--deep:#08261a;--sec:#1b3226;--c1:#4fc274;--c2:#f0b73a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header{background:var(--deep);color:var(--deep-fg);position:relative;overflow:hidden;padding:56px 24px}
+header::after{content:"";position:absolute;top:-160px;right:-128px;width:440px;height:440px;border-radius:50%;background:#3aa65c;opacity:.3;filter:blur(60px);pointer-events:none}
+.wrap{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--glow);color:var(--deep);display:grid;place-items:center;font-size:24px}
+.logo span{display:inline-block;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.logo span{animation:none}}
+.bn{font-size:24px;font-weight:700;letter-spacing:.22em}.bs{font-size:11px;letter-spacing:.32em;color:var(--glow)}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.1;margin:24px 0 0;max-width:900px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:#7fe08f}
+header p{font-size:18px;max-width:640px;margin:16px 0 0;opacity:.85}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:12px}
+.tags span{border:1px solid rgba(234,246,238,.25);background:rgba(234,246,238,.1);border-radius:99px;padding:4px 12px}
+.tags span:first-child{border-color:rgba(127,224,143,.5);background:rgba(127,224,143,.15);color:var(--glow)}
+main{max-width:1180px;margin:0 auto;padding:40px 24px;display:grid;gap:24px;grid-template-columns:360px minmax(0,1fr)}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+aside,.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px}
+.card h2{font-size:16px;font-weight:600;margin:0 0 16px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}label b{color:var(--pri);font-weight:400}
+input{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 12px;font:14px ui-monospace,Menlo,Consolas,monospace}
+input:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2 .full{grid-column:1/-1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:8px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--fg);margin-top:8px}
+.btn:hover:not(:disabled){background:var(--sec)}.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--pri);color:var(--pri-fg);border:0;font-weight:600;margin-top:20px;padding:11px 14px}.btn.pri:hover{opacity:.9;background:var(--pri)}
+.formula{font-size:12px;line-height:1.9;color:var(--mut)}.formula b{display:block;font:600 14px system-ui,sans-serif;color:var(--fg);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1100px){.stats{grid-template-columns:1fr 1fr}}
+.stat{padding:16px}.stat .l{font-size:12px;color:var(--mut)}.stat .v{font-size:24px;font-weight:700;margin-top:8px}
+.hi{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.hi{grid-template-columns:1fr}}
+.hi .card{border-width:1px}.hp{border-color:color-mix(in srgb,var(--pri) 40%,transparent);background:color-mix(in srgb,var(--pri) 10%,var(--card))}
+.hd{border-color:color-mix(in srgb,var(--dang) 40%,transparent);background:color-mix(in srgb,var(--dang) 10%,var(--card))}
+.hi .t{font-size:12px;letter-spacing:.05em}.hp .t{color:var(--pri)}.hd .t{color:var(--dang)}.hi .n{font-size:30px;font-weight:700;margin-top:4px}.hi .s{font-size:14px;color:var(--mut);margin-top:4px}
+.sub{font-size:14px;color:var(--mut);margin:-12px 0 16px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--mut);padding:8px;border-bottom:1px solid var(--bd)}
+td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--bd) 50%,transparent)}tr:hover td{background:color-mix(in srgb,var(--sec) 50%,transparent)}
+td.e{font-weight:600;color:var(--pri)}td.s2{color:var(--acc)}
+.empty{border:1px dashed var(--bd);border-radius:12px;padding:48px 16px;text-align:center;font-size:14px;color:var(--mut)}.empty div{font-size:32px;opacity:.6}
+.th{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:16px}.th h2{margin:0}.th span{font-size:14px;color:var(--mut)}
+svg text{fill:var(--mut);font-size:11px}.leg{display:flex;gap:16px;justify-content:center;font-size:13px;margin-top:8px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+footer{border-top:1px solid var(--bd);padding:24px;text-align:center;font-size:14px;color:var(--mut)}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50;max-width:calc(100vw - 32px)}
+.toast{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:10px;padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.error{border-left-color:var(--dang)}.toast.warn{border-left-color:var(--acc)}.toast.info{border-left-color:#3b82c4}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo"><span>☀</span></div><div><div class="bn">ENERSA</div><div class="bs">ENERGI SURYA ANALISIS</div></div></div>
+  <h1>Perhitungan & Analisis <em>Efisiensi Panel Surya</em></h1>
+  <p>Fitur yang memudahkan praktek, laporan, dan data anda — koreksi suhu STC 25°C, Performance Ratio, analisis terma-elektrik, serta ekspor & impor CSV.</p>
+  <div class="tags"><span>● Siap mengambil data pengamatan lapangan</span><span>Untuk mahasiswa teknik seluruh Indonesia</span><span>Araki & Annas</span></div>
+</div></header>
+
+<main>
+<aside>
+  <section class="card"><h2>Spesifikasi Panel</h2>
+    <label for="jenis">Jenis panel surya</label><input id="jenis" value="Monocrystalline">
+    <label for="luas" style="margin-top:12px">Luas permukaan panel (m²)</label><input id="luas" inputmode="decimal" value="1.5">
+  </section>
+  <form class="card" id="form"><h2>Tambah Data Pengukuran</h2><div class="g2" id="fields"></div>
+    <button class="btn pri" type="submit">＋ Hitung & Simpan</button></form>
+  <section class="card"><h2>Kelola Data</h2>
+    <button class="btn" id="exp" style="margin-top:0">⬇ Ekspor ke CSV</button>
+    <button class="btn" id="imp">⬆ Impor dari CSV</button>
+    <input type="file" id="file" accept=".csv,text/csv" hidden>
+    <button class="btn" id="del" disabled>🗑 Hapus data terakhir</button>
+  </section>
+  <section class="card formula mono"><b>Rumus</b>Po = Isc × Voc<br>Pi = R × A<br>η = Po / Pi × 100%<br>P<sub>STC</sub> = Po / (1 + γ(T − 25)), γ = −0.4%/°C<br>PR = Po / ((R/1000) × A × 1000 × 15%)</section>
+</aside>
+
+<div class="col">
+  <div class="stats" id="stats"></div>
+  <div class="hi" id="hi"></div>
+  <section class="card"><h2>Grafik Efisiensi terhadap Waktu</h2><p class="sub">Aktual vs ter-koreksi STC 25°C</p><div id="chart"></div></section>
+  <section class="card"><div class="th"><h2>Tabel Pengamatan Komprehensif</h2><span id="meta"></span></div><div id="tbl"></div></section>
+</div>
+</main>
+<footer>ENERSA — Energi Surya Analisis · Projek Dasprog Efisiensi Panel Surya · Araki & Annas</footer>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const GAMMA=-0.004, PR_REF=0.15;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>Number(x).toFixed(d);
+const num=s=>parseFloat(String(s).replace(",","."));
+let data=[];
+
+function hitung(no,i,A){
+  const Po=i.tegangan*i.arus, Pi=i.iradiasi*A;
+  const eta=Pi>0?Po/Pi*100:0;
+  const Pstc=Po/(1+GAMMA*(i.tempPanel-25));
+  const etaSTC=Pi>0?Pstc/Pi*100:0;
+  const PR=Pi>0?Po/(Pi*PR_REF)*100:0;
+  return {no,...i,dayaOutput:Po,dayaInput:Pi,efisiensi:eta,efisiensiSTC:etaSTC,performanceRatio:PR};
+}
+function ringkasan(ds){
+  if(!ds.length)return null;
+  const avg=k=>ds.reduce((s,d)=>s+d[k],0)/ds.length;
+  return {avgEta:avg("efisiensi"),avgEtaSTC:avg("efisiensiSTC"),avgPR:avg("performanceRatio"),avgTemp:avg("tempPanel"),
+    terbaik:ds.reduce((a,b)=>b.efisiensi>a.efisiensi?b:a),rugiSuhu:Math.max(0,avg("efisiensiSTC")-avg("efisiensi"))};
+}
+function toast(msg,type="ok"){
+  const t=document.createElement("div");t.className="toast "+type;t.textContent=msg;$("toasts").appendChild(t);
+  setTimeout(()=>t.remove(),4200);
+}
+function luas(){return num($("luas").value)||0}
+
+const fields=[["waktu","Waktu pengamatan","","10:15"],["tempSekitar","Temperatur sekitar","°C","32"],["tempPanel","Temperatur panel","°C","45"],
+ ["iradiasi","Iradiasi matahari R","W/m²","850"],["tegangan","Tegangan Voc","V","21.5"],["arus","Arus Isc","A","8.2"]];
+$("fields").innerHTML=fields.map(([k,l,u,p])=>`<div class="${k==="waktu"?"full":""}"><label for="f_${k}">${l} ${u?`<b>(${u})</b>`:""}</label><input id="f_${k}" ${k!=="waktu"?"required":""} inputmode="${k==="waktu"?"text":"decimal"}" placeholder="${p}"></div>`).join("");
+
+$("luas").addEventListener("input",()=>{const l=luas();if(l>0)data=data.map(d=>hitung(d.no,d,l));render()});
+$("jenis").addEventListener("input",render);
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();const A=luas();
+  if(A<=0)return toast("Luas panel harus lebih besar dari 0.","error");
+  const v=k=>$("f_"+k).value;
+  const i={waktu:v("waktu").trim()||"-",tempSekitar:num(v("tempSekitar")),tempPanel:num(v("tempPanel")),iradiasi:num(v("iradiasi")),tegangan:num(v("tegangan")),arus:num(v("arus"))};
+  if([i.tempSekitar,i.tempPanel,i.iradiasi,i.tegangan,i.arus].some(Number.isNaN))return toast("Semua kolom harus berupa angka.","error");
+  if(i.iradiasi<=0)return toast("Iradiasi harus lebih besar dari 0.","error");
+  if(i.tegangan<0||i.arus<0)return toast("Tegangan dan arus tidak boleh negatif.","error");
+  const d=hitung(data.length+1,i,A);data.push(d);$("form").reset();render();
+  if(d.efisiensi>100)toast("Efisiensi > 100%. Periksa iradiasi, luas panel, tegangan, dan arus.","warn");
+  else if(d.tempPanel>25)toast(`Suhu panel ${fmt(d.tempPanel,1)}°C: efisiensi turun ${fmt(d.efisiensiSTC-d.efisiensi)} % poin dibanding STC.`,"info");
+  else toast(`Data #${d.no} tersimpan — η = ${fmt(d.efisiensi)} %`);
+});
+
+$("del").onclick=()=>{data.pop();render();toast("Data terakhir dihapus.","info")};
+
+$("exp").onclick=()=>{
+  if(!data.length)return toast("Belum ada data untuk diekspor.","error");
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const rows=[`Jenis,${q($("jenis").value)}`,`Luas,${luas()}`,"","No,Waktu,TempSekitar,TempPanel,Iradiasi,Tegangan,Arus,Po,Pi,Efisiensi,EfisiensiSTC,PR",
+   ...data.map(d=>[d.no,q(d.waktu),d.tempSekitar,d.tempPanel,d.iradiasi,d.tegangan,d.arus,fmt(d.dayaOutput,4),fmt(d.dayaInput,4),fmt(d.efisiensi,4),fmt(d.efisiensiSTC,4),fmt(d.performanceRatio,4)].join(","))];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}));
+  a.download="ENERSA_Efisiensi_SolarPV.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function splitCsv(line){const o=[];let c="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];
+  if(q){if(ch==='"'){if(line[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){o.push(c);c=""}else c+=ch}
+  o.push(c);return o}
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const lines=(await f.text()).replace(/^\ufeff/,"").split(/\r?\n/).filter(l=>l.trim());
+    let jenis=$("jenis").value,A=luas();const rows=[];
+    for(const l of lines){const c=splitCsv(l);
+      if(c[0]==="Jenis")jenis=c[1];else if(c[0]==="Luas")A=num(c[1])||A;
+      else if(/^\d+$/.test(c[0]))rows.push({waktu:c[1]||"-",tempSekitar:num(c[2]),tempPanel:num(c[3]),iradiasi:num(c[4]),tegangan:num(c[5]),arus:num(c[6])})}
+    if(!rows.length)throw 0;
+    $("jenis").value=jenis;$("luas").value=A;data=rows.map((r,k)=>hitung(k+1,r,A));render();
+    toast(`Berhasil mengimpor ${rows.length} data dari ${f.name}`);
+  }catch(_){toast("File CSV tidak dikenali. Gunakan file hasil ekspor ENERSA.","error")}
+};
+
+function chart(){
+  if(!data.length)return `<div class="empty"><div>☀</div>Belum ada data pengukuran. Tambahkan data di panel kiri atau impor file CSV.</div>`;
+  const W=700,H=280,m={l:44,r:10,t:10,b:30},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const max=Math.max(1,...data.map(d=>Math.max(d.efisiensi,d.efisiensiSTC)));
+  const top=Math.ceil(max/5)*5||5,gw=pw/data.length,bw=Math.min(28,gw/2.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grafik efisiensi aktual dan STC">`;
+  for(let k=0;k<=4;k++){const y=m.t+ph-ph*k/4;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--bd)" stroke-dasharray="3 3"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${fmt(top*k/4,0)}%</text>`}
+  data.forEach((d,k)=>{const cx=m.l+gw*k+gw/2;
+    [[d.efisiensi,"--c1",-bw-1],[d.efisiensiSTC,"--c2",1]].forEach(([v,c,o])=>{const h=ph*Math.min(v,top)/top;
+      s+=`<rect x="${cx+o}" y="${m.t+ph-h}" width="${bw}" height="${h}" rx="5" fill="var(${c})"><title>${d.waktu}: ${fmt(v)} %</title></rect>`});
+    s+=`<text x="${cx}" y="${H-10}" text-anchor="middle">${d.waktu}</text>`});
+  return s+`</svg><div class="leg"><span><i style="background:var(--c1)"></i>Aktual</span><span><i style="background:var(--c2)"></i>STC</span></div>`;
+}
+
+function render(){
+  const r=ringkasan(data);
+  const st=[["⚡","Rata-rata Efisiensi",r&&`${fmt(r.avgEta)} %`],["☀","Efisiensi STC (25°C)",r&&`${fmt(r.avgEtaSTC)} %`],["◔","Performance Ratio",r&&`${fmt(r.avgPR)} %`],["🌡","Rata-rata Suhu Panel",r&&`${fmt(r.avgTemp)} °C`]];
+  $("stats").innerHTML=st.map(([i,l,v])=>`<div class="card stat"><div class="l">${i} ${l}</div><div class="v">${v||"—"}</div></div>`).join("");
+  $("hi").innerHTML=r?`<div class="card hp"><div class="t">EFISIENSI PUNCAK</div><div class="n">${fmt(r.terbaik.efisiensi)} %</div><div class="s">pukul ${r.terbaik.waktu} pada suhu ${fmt(r.terbaik.tempPanel)} °C</div></div>
+   <div class="card hd"><div class="t">🔥 ESTIMASI THERMAL LOSSES</div><div class="n">${fmt(r.rugiSuhu)} % poin</div><div class="s">efisiensi hilang akibat efek pemanasan panel</div></div>`:"";
+  $("chart").innerHTML=chart();
+  $("meta").textContent=`Jenis: ${$("jenis").value||"-"} · Luas: ${$("luas").value} m²`;
+  $("tbl").innerHTML=data.length?`<div class="scroll"><table class="mono"><thead><tr>${["No","Waktu","T.Sek °C","T.Pan °C","Irad W/m²","Voc V","Isc A","Po W","Pi W","η %","η STC %","PR %"].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${
+   data.map(d=>`<tr><td>${d.no}</td><td>${d.waktu.replace(/</g,"&lt;")}</td><td>${fmt(d.tempSekitar,1)}</td><td>${fmt(d.tempPanel,1)}</td><td>${fmt(d.iradiasi,1)}</td><td>${fmt(d.tegangan)}</td><td>${fmt(d.arus)}</td><td>${fmt(d.dayaOutput)}</td><td>${fmt(d.dayaInput)}</td><td class="e">${fmt(d.efisiensi)}</td><td class="s2">${fmt(d.efisiensiSTC)}</td><td>${fmt(d.performanceRatio,1)}</td></tr>`).join("")}</tbody></table></div>`
+   :`<div class="empty"><div>☀</div>Belum ada data pengukuran. Tambahkan data di panel kiri atau impor file CSV.</div>`;
+  $("del").disabled=!data.length;
+}
+render();
+</script>
+</body>
+</html>
